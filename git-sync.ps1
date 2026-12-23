@@ -37,7 +37,7 @@ if [ -n "$FORBIDDEN_FILES" ]; then
   exit 1
 fi
 
-SECRET_HITS=$(git diff --cached -U0 | grep -E '^\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{25,}|sk_live_[A-Za-z0-9]{20,})' || true)
+SECRET_HITS=$(git diff --cached -U0 | grep -E '^\+[^+].*(-----BEGIN [A-Z ]+PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{25,}|sk_live_[A-Za-z0-9]{20,})' || true)
 if [ -n "$SECRET_HITS" ]; then
   echo "ERROR: Potential secret/API key detected in staged diff. Aborting commit."
   exit 1
@@ -72,7 +72,7 @@ function Test-StagedSafety {
   }
   $addedLines = git diff --cached -U0 | Where-Object { $_ -match '^\+[^+]' }
   foreach ($line in $addedLines) {
-    if ($line -match '(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{25,}|sk_live_[A-Za-z0-9]{20,})') {
+    if ($line -match '(-----BEGIN [A-Z ]+PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{25,}|sk_live_[A-Za-z0-9]{20,})') {
       throw "Security guard detected a potential API key or private key in staged changes. Commit aborted."
     }
   }
