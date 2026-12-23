@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: agrimarket
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/agrimarket}
+    username: ${DB_USER:agrimarket}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+# ---- application settings. Secrets are NEVER hard-coded here: they come from environment variables. ----
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}             # >= 32 chars
+    encryption-key: ${APP_ENCRYPTION_KEY:}     # base64 of 32 random bytes (AES-256)
+    hmac-key: ${APP_HMAC_KEY:}                 # random string (blind index for phone/email lookup)
+    access-token-minutes: 15
+    refresh-token-days: 14
+    secure-cookies: ${APP_SECURE_COOKIES:true}
+  otp:
+    expose-in-response: false
+    ttl-minutes: 10
+  storage:
+    upload-dir: ${APP_UPLOAD_DIR:./data/uploads}
+    max-image-bytes: 5242880
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+  offer:
+    expiry-hours: 72
+  rate-limit:
+    auth: 15
+    api: 400
+  admin:
+    phone: ${APP_ADMIN_PHONE:}
+    password: ${APP_ADMIN_PASSWORD:}
+    name: ${APP_ADMIN_NAME:Administrator}

@@ -1,0 +1,32 @@
+# Secrets, keys & local environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local toolchains, build outputs & runtime databases/uploads
+.tools/
+target/
+backend/target/
+backend/data/
+data/
+*.mv.db
+*.trace.db
+
+# Frontend dependencies & build bundle
+frontend/node_modules/
+frontend/dist/
+
+# IDE, OS & crash logs
+.idea/
+.vscode/*
+!.vscode/settings.json
+*.iml
+*.log
+hs_err_pid*
+replay_pid*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+# DEVELOPMENT ONLY. These throw-away values must never be used with real data.
+# Production: run with SPRING_PROFILES_ACTIVE=prod and provide real secrets via environment variables.
+spring:
+  datasource:
+    password: ${DB_PASSWORD:agrimarket_dev}
+
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:dev-only-jwt-secret-change-me-0123456789abcdef}
+    encryption-key: ${APP_ENCRYPTION_KEY:ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzJieXRlcyE=}
+    hmac-key: ${APP_HMAC_KEY:dev-only-hmac-key}
+    secure-cookies: false
+  otp:
+    expose-in-response: true      # returns the OTP in the API response + log so you can test without an SMS gateway
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:4173,http://127.0.0.1:4173}
+  admin:
+    phone: ${APP_ADMIN_PHONE:0770000000}
+    password: ${APP_ADMIN_PASSWORD:Admin12345}
+    name: Dev Admin
+
+logging:
+  level:
+    lk.agrimarket: DEBUG

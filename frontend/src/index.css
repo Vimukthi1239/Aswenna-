@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-leaf ring-offset-2 ring-offset-cream dark:ring-emerald-400 dark:ring-offset-canopy-bg;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white dark:bg-canopy-card border border-parchment dark:border-canopy-border rounded-2xl shadow-card;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold
+           bg-leaf hover:bg-leaf-dark active:scale-[0.98] text-white shadow-sm transition disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-harvest {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-xl font-semibold
+           bg-harvest hover:bg-harvest-dark active:scale-[0.98] text-soil shadow-sm transition disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl font-semibold
+           bg-parchment/70 hover:bg-parchment dark:bg-canopy-border/60 dark:hover:bg-canopy-border
+           text-soil dark:text-stone-100 active:scale-[0.98] transition disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-xl font-semibold
+           bg-chilli hover:bg-red-700 active:scale-[0.98] text-white transition disabled:opacity-50;
+  }
+
+  .field {
+    @apply w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-canopy-bg
+           border border-stone-300 dark:border-canopy-border text-soil dark:text-stone-100
+           placeholder:text-bark/60 dark:placeholder:text-stone-400 transition;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold;
+  }
+
+  .pb-safe {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.harvest-pattern {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(229, 159, 36, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(27, 107, 56, 0.18), transparent 45%),
+    radial-gradient(rgba(27, 107, 56, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,13 @@
+# PRODUCTION: every secret must be supplied through environment variables (see README).
+app:
+  security:
+    secure-cookies: true
+  otp:
+    expose-in-response: false
+
+server:
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:native}
+
+logging:
+  level:
+    root: INFO

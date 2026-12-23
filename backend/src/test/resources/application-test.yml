@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:agrimarket_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  security:
+    jwt-secret: test-only-jwt-secret-0123456789abcdef0123456789
+    encryption-key: ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzJieXRlcyE=
+    hmac-key: test-only-hmac-key
+    secure-cookies: false
+  otp:
+    expose-in-response: true
+  storage:
+    upload-dir: ./target/test-uploads
+    max-image-bytes: 5242880
+  rate-limit:
+    auth: 200
+    api: 1000
+  admin:
+    phone: "0779999999"
+    password: AdminTest123
+    name: Test Admin

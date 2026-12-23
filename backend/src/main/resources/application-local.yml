@@ -1,0 +1,8 @@
+# Optional profile for running locally in PostgreSQL-compatibility mode when a local PostgreSQL server isn't started yet.
+# Usage: SPRING_PROFILES_ACTIVE=dev,local,demo
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/agrimarket-local;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""

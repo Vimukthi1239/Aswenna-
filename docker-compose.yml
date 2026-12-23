@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agrimarket-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agrimarket}
+      POSTGRES_USER: ${DB_USER:-agrimarket}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-agrimarket_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - agrimarket_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  agrimarket_pgdata:
