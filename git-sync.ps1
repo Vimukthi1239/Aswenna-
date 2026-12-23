@@ -78,12 +78,23 @@ function Test-StagedSafety {
   }
 }
 
+function Invoke-Git([string[]]$GitArgs) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    & git @GitArgs
+    return $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+}
+
 function Sync-Once([string]$CommitMsg) {
   Initialize-RepoIfNeeded
 
   $status = git status --porcelain
   if ($status) {
-    git add -A
+    [void](Invoke-Git @("add", "-A"))
     Test-StagedSafety
 
     $changedFiles = @(git diff --cached --name-only)
@@ -95,24 +106,30 @@ function Sync-Once([string]$CommitMsg) {
         $CommitMsg = "chore(sync): auto-update $timestamp - $preview"
       }
       Write-Host "Committing $($changedFiles.Count) file(s): $CommitMsg" -ForegroundColor Green
-      git commit -m $CommitMsg
+      $cCode = Invoke-Git @("commit", "-m", $CommitMsg)
+      if ($cCode -ne 0) { throw "git commit failed." }
     }
   } else {
     Write-Host "Working tree clean — checking if local commits need pushing..." -ForegroundColor DarkGray
   }
 
-  # Sync with remote branch safely before pushing
-  git fetch origin $Branch 2>$null
-  if ($LASTEXITCODE -eq 0) {
-    git pull --rebase --autostash origin $Branch
-    if ($LASTEXITCODE -ne 0) {
+  # Sync with remote branch safely before pushing (if remote branch already exists)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $remoteHeads = & git ls-remote --heads origin $Branch 2>$null
+  $lsCode = $LASTEXITCODE
+  $ErrorActionPreference = $prev
+
+  if ($lsCode -eq 0 -and -not [string]::IsNullOrWhiteSpace(($remoteHeads -join ""))) {
+    $pullCode = Invoke-Git @("pull", "--rebase", "--autostash", "--allow-unrelated-histories", "origin", $Branch)
+    if ($pullCode -ne 0) {
       throw "Rebase conflict with remote '$Branch'. Resolve conflicts manually before auto-pushing."
     }
   }
 
   Write-Host "Pushing to $RemoteUrl ($Branch)..." -ForegroundColor Cyan
-  git push -u origin $Branch
-  if ($LASTEXITCODE -ne 0) {
+  $pushCode = Invoke-Git @("push", "-u", "origin", $Branch)
+  if ($pushCode -ne 0) {
     throw "git push failed. Ensure you are signed in to GitHub (Git Credential Manager)."
   }
   Write-Host "Synced with GitHub ($Branch) at $(Get-Date -Format 'HH:mm:ss')." -ForegroundColor Green
