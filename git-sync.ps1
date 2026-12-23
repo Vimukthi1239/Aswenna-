@@ -82,8 +82,8 @@ function Invoke-Git([string[]]$GitArgs) {
   $prev = $ErrorActionPreference
   $ErrorActionPreference = "Continue"
   try {
-    & git @GitArgs
-    return $LASTEXITCODE
+    & git @GitArgs | Out-Host
+    return [int]$LASTEXITCODE
   } finally {
     $ErrorActionPreference = $prev
   }
