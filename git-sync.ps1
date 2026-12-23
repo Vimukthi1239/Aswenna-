@@ -53,6 +53,7 @@ function Initialize-RepoIfNeeded {
     git init -b $Branch | Out-Null
   }
   Ensure-PreCommitHook
+  git config --local http.sslBackend openssl 2>$null
 
   $existingRemote = ""
   try { $existingRemote = (git remote get-url origin 2>$null) } catch {}
@@ -121,9 +122,23 @@ function Sync-Once([string]$CommitMsg) {
   $ErrorActionPreference = $prev
 
   if ($lsCode -eq 0 -and -not [string]::IsNullOrWhiteSpace(($remoteHeads -join ""))) {
-    $pullCode = Invoke-Git @("pull", "--rebase", "--autostash", "--allow-unrelated-histories", "origin", $Branch)
-    if ($pullCode -ne 0) {
-      throw "Rebase conflict with remote '$Branch'. Resolve conflicts manually before auto-pushing."
+    [void](Invoke-Git @("fetch", "origin", $Branch))
+    $mergeBase = ""
+    $prev2 = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $mergeBase = & git merge-base HEAD "origin/$Branch" 2>$null
+    $ErrorActionPreference = $prev2
+    if ([string]::IsNullOrWhiteSpace(($mergeBase -join ""))) {
+      # First-time link with an initialized GitHub repo (e.g. default README/LICENSE): merge keeping our project files on conflict
+      $mCode = Invoke-Git @("merge", "origin/$Branch", "--allow-unrelated-histories", "-X", "ours", "--no-edit")
+      if ($mCode -ne 0) {
+        throw "Initial merge with remote '$Branch' had a conflict. Resolve manually before auto-pushing."
+      }
+    } else {
+      $pullCode = Invoke-Git @("pull", "--rebase", "--autostash", "origin", $Branch)
+      if ($pullCode -ne 0) {
+        throw "Rebase conflict with remote '$Branch'. Resolve conflicts manually before auto-pushing."
+      }
     }
   }
 
