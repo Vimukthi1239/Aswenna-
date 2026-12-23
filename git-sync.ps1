@@ -30,7 +30,7 @@ function Ensure-PreCommitHook {
   $hookContent = @'
 #!/bin/sh
 # Block sensitive files or accidental secret tokens from ever being committed
-FORBIDDEN_FILES=$(git diff --cached --name-only | grep -E '(^|/)\.env($|\.(?!example$))|\.(pem|key|p12|jks|mv\.db|trace\.db)$' || true)
+FORBIDDEN_FILES=$(git diff --cached --name-only | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|jks|mv\.db|trace\.db)$' | grep -v '\.env\.example$' || true)
 if [ -n "$FORBIDDEN_FILES" ]; then
   echo "ERROR: Refusing to commit sensitive/database files:"
   echo "$FORBIDDEN_FILES"
