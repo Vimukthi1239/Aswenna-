@@ -123,21 +123,17 @@ function Sync-Once([string]$CommitMsg) {
 
   if ($lsCode -eq 0 -and -not [string]::IsNullOrWhiteSpace(($remoteHeads -join ""))) {
     [void](Invoke-Git @("fetch", "origin", $Branch))
-    $mergeBase = ""
     $prev2 = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    $mergeBase = & git merge-base HEAD "origin/$Branch" 2>$null
+    & git merge-base --is-ancestor "origin/$Branch" HEAD 2>$null
+    $isAncestor = ($LASTEXITCODE -eq 0)
     $ErrorActionPreference = $prev2
-    if ([string]::IsNullOrWhiteSpace(($mergeBase -join ""))) {
-      # First-time link with an initialized GitHub repo (e.g. default README/LICENSE): merge keeping our project files on conflict
+
+    if (-not $isAncestor) {
+      # Remote has new commits not yet in local HEAD — merge cleanly without flattening merge commits
       $mCode = Invoke-Git @("merge", "origin/$Branch", "--allow-unrelated-histories", "-X", "ours", "--no-edit")
       if ($mCode -ne 0) {
-        throw "Initial merge with remote '$Branch' had a conflict. Resolve manually before auto-pushing."
-      }
-    } else {
-      $pullCode = Invoke-Git @("pull", "--rebase", "--autostash", "origin", $Branch)
-      if ($pullCode -ne 0) {
-        throw "Rebase conflict with remote '$Branch'. Resolve conflicts manually before auto-pushing."
+        throw "Merge conflict with remote '$Branch'. Run 'git merge --abort' or resolve conflicted files before pushing."
       }
     }
   }
